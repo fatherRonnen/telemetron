@@ -259,3 +259,55 @@ openclaw:
   scan_interval: 15s
   state_file: /var/lib/telemetron/openclaw.state.json
 ```
+
+## `pi` collector config
+
+The `pi` mode supports the [pi coding agent](https://github.com/mariozechner/pi-coding-agent) (also known as roundhouse). The session file format is compatible with OpenClaw, so the same collector logic is reused with different default paths.
+
+### `pi.session_dir`
+
+- Type: string
+- Required: yes
+- Purpose: directory containing session `*.jsonl` files
+- Default resolution:
+  - Linux: `$HOME/.roundhouse/sessions/main`
+  - macOS: `$HOME/.roundhouse/sessions/main`
+
+### `pi.flush_interval`
+
+- Type: duration string
+- Required: yes
+- Default: `15s`
+
+### `pi.scan_interval`
+
+- Type: duration string
+- Required: yes
+- Default: `15s`
+
+### `pi.state_file`
+
+- Type: string
+- Required: yes
+- Default:
+  - Linux: `/var/lib/telemetron/pi.state.json`
+  - macOS: `~/.local/share/telemetron/pi.state.json`
+
+### Example config (pi mode)
+
+```yaml
+mode: pi
+endpoint: https://your-otlp-gateway.example.com/v1/metrics
+token_file: /etc/telemetron/token
+log_level: info
+
+declared:
+  deployment_id: pi@my-host
+  tier: external
+
+pi:
+  session_dir: /home/you/.roundhouse/sessions/main
+  flush_interval: 15s
+  scan_interval: 15s
+  state_file: /var/lib/telemetron/pi.state.json
+```

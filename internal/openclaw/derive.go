@@ -11,6 +11,7 @@ const Mode = "openclaw"
 
 var toolClassMap = map[string]string{
 	"exec":             "shell",
+	"bash":             "shell",
 	"process":          "shell",
 	"read":             "file",
 	"write":            "file",

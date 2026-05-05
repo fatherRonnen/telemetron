@@ -234,6 +234,39 @@ func plausibleHomeDirs(platform, fsRoot string) ([]string, error) {
 	return homeDirs, nil
 }
 
+// DetectPi looks for $HOME/.roundhouse/sessions/main/ on disk.
+// Pi (roundhouse) stores sessions in a flat layout without agent slots.
+func DetectPi(opts Options) (Detection, error) {
+	username, err := resolveUser(opts.User)
+	if err != nil {
+		return Detection{}, err
+	}
+
+	home := opts.HomeDirOverride
+	if home == "" {
+		u, err := user.Lookup(username)
+		if err != nil {
+			return Detection{}, fmt.Errorf("lookup user %q: %w", username, err)
+		}
+		home = u.HomeDir
+	}
+	if home == "" {
+		return Detection{}, nil
+	}
+
+	sessionDir := filepath.Join(opts.FSRoot, home, ".roundhouse", "sessions", "main")
+	if info, err := os.Stat(sessionDir); err == nil && info.IsDir() {
+		return Detection{
+			Mode:       "pi",
+			SessionDir: sessionDir,
+			RunAsUser:  username,
+			AgentName:  "main",
+		}, nil
+	}
+
+	return Detection{}, nil
+}
+
 func runAsUserForHome(platform, homeDir string) (string, bool) {
 	trimmed := strings.Trim(filepath.Clean(homeDir), string(filepath.Separator))
 	if trimmed == "" {
