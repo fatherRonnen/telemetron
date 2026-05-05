@@ -381,6 +381,13 @@ func resolveDetection(f *setupFlags) (agentdetect.Detection, []agentdetect.Candi
 	if err != nil {
 		return agentdetect.Detection{}, nil, err
 	}
+	// If OpenClaw not found, try Pi (roundhouse)
+	if d.Mode == "" && len(d.Ambiguous) == 0 {
+		pd, perr := agentdetect.DetectPi(agentdetect.Options{User: runAs})
+		if perr == nil && pd.Mode != "" {
+			d = pd
+		}
+	}
 	if len(d.Ambiguous) > 0 && sessionDir == "" {
 		return agentdetect.Detection{}, d.Ambiguous, nil
 	}

@@ -8,6 +8,7 @@ import (
 	"runtime"
 
 	_ "github.com/inceptionstack/telemetron/internal/openclaw"
+	_ "github.com/inceptionstack/telemetron/internal/pi"
 	"github.com/spf13/cobra"
 )
 
